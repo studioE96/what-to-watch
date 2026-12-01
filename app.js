@@ -110,7 +110,7 @@
     E.respuestas[id] = k;
     var nx = resolver(NODOS[id][k].to, E.respuestas);
     E.siguiente[id] = nx;
-    if (nx) { E.cur = nx; pintar(); return; }
+    if (nx) { E.cur = nx; pintar(); centrar('.pregunta.activa'); return; }
     E.cur = null;
     if (!ALMACEN.length) { E.agotado = true; pintar(); document.getElementById('agotado').textContent = 'NO SE HA PODIDO CARGAR EL ALMACÉN DE PELIS. PRUEBA A RECARGAR LA PÁGINA'; return; }
     var r = mejorPeli(E.respuestas, []);
@@ -119,6 +119,7 @@
     E.vistas = [E.peli];
     E.extra = null; E.modoExtra = null; E.agotado = false;
     pintar();
+    centrar('.carta.delante');
   }
   function otra() {
     var azar = E.modoExtra === 'riesgo' && E.carta === null;
@@ -143,6 +144,10 @@
   function reiniciar() {
     E = inicial(); pintar();
     document.getElementById('arriba').scrollIntoView({ block: 'start' });
+  }
+  function centrar(selector) {
+    var el = document.querySelector(selector);
+    if (el) el.scrollIntoView({ block: 'center', inline: 'center' });
   }
   function bajarAPeli() {
     var el = document.getElementById('peli-extra');
@@ -231,7 +236,7 @@
 
     [0, 1, 2].forEach(function (i) {
       var delante = E.carta === i && E.peli !== null, apagada = resueltos && !delante;
-      html += '<div class="carta" style="left:' + CARTAS_X[i] + 'px;top:' + CT + 'px;transform:rotate(' + GIROS[i] + 'deg);opacity:' + (apagada ? 0.35 : 1) + '">';
+      html += '<div class="carta' + (delante ? ' delante' : '') + '" style="left:' + CARTAS_X[i] + 'px;top:' + CT + 'px;transform:rotate(' + GIROS[i] + 'deg);opacity:' + (apagada ? 0.35 : 1) + '">';
       if (delante) {
         var p = ALMACEN[E.peli];
         html += poster(p) + '<div class="datos"><span class="titulo-peli">' + esc(p.title) + '</span>' + datos(p) + '</div>';
@@ -240,7 +245,11 @@
       }
       html += '</div>';
     });
-    document.getElementById('arbol').innerHTML = html;
+    var arbol = document.getElementById('arbol');
+    arbol.innerHTML = html;
+    var altoCartas = 0;
+    arbol.querySelectorAll('.carta').forEach(function (c) { altoCartas = Math.max(altoCartas, c.offsetHeight); });
+    arbol.style.height = Math.max(1300, CT + altoCartas + 40) + 'px';
 
     // Palomitas y refresco
     var n = Object.keys(E.respuestas).length;

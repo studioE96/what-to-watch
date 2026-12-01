@@ -56,7 +56,8 @@ body { margin: 0; background: var(--fondo); color: var(--texto); font-family: In
 .botones { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; min-height: 52px; }
 
 /* Árbol */
-.scroll-arbol { overflow-x: auto; padding-top: 8px; }
+.scroll-arbol { overflow: visible; padding-top: 8px; }
+@media (max-width: 1000px) { .scroll-arbol { overflow-x: auto; overflow-y: hidden; } }
 .arbol { position: relative; width: 960px; height: 1300px; margin: 0 auto; }
 .trazo { position: absolute; overflow: visible; pointer-events: none; }
 .inicio { position: absolute; font-family: var(--mano); font-size: 26px; color: var(--salmon); transform: rotate(-4deg); }

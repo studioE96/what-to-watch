@@ -106,22 +106,54 @@ async function listarIds() {
   return [...new Set(ids)];
 }
 
+// ---------- Arreglos generales de nombres ----------
+const LATINO = /^[\u0000-\u024F\u1E00-\u1EFF\s.'’\-]+$/;   // letras latinas (con tildes)
+const IDIOMAS_LATINOS = ['es', 'en', 'fr', 'it', 'pt', 'de', 'ca', 'nl', 'sv', 'da', 'no', 'pl', 'ro', 'cs', 'fi', 'eu', 'gl'];
+const normal = (t) => (t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const cacheNombres = new Map();
+
+// Si el nombre de quien dirige está en otro alfabeto (japonés, coreano...), busca su versión latina
+async function nombreLatino(persona) {
+  if (LATINO.test(persona.name)) return persona.name;
+  if (cacheNombres.has(persona.id)) return cacheNombres.get(persona.id);
+  let nombre = persona.name;
+  try {
+    const datos = await pedir(`/person/${persona.id}`, { language: 'en-US' });
+    const alt = [datos.name, ...(datos.also_known_as || [])].find((n) => n && LATINO.test(n));
+    if (alt) nombre = alt;
+  } catch (e) { /* si falla, se queda el original */ }
+  cacheNombres.set(persona.id, nombre);
+  return nombre;
+}
+
+// Título "de toda la vida": el original si está en alfabeto latino; si no, el título internacional en inglés
+function tituloOriginal(p) {
+  const ingles = (p.translations?.translations || []).find((t) => t.iso_639_1 === 'en')?.data?.title;
+  let original = IDIOMAS_LATINOS.includes(p.original_language) && LATINO.test(p.original_title) ? p.original_title : (ingles || '');
+  if (!original || normal(original) === normal(p.title)) return '';
+  return original;
+}
+
 async function ficha(id) {
   const p = await pedir(`/movie/${id}`, {
     language: CRITERIOS.idioma,
-    append_to_response: 'keywords,watch/providers,credits'
+    append_to_response: 'keywords,watch/providers,credits,translations'
   });
-  const plataformas = (p['watch/providers']?.results?.[CRITERIOS.pais]?.flatrate || []).map((x) => x.provider_name);
+  const plataformas = [...new Set((p['watch/providers']?.results?.[CRITERIOS.pais]?.flatrate || []).map((x) => x.provider_name))];
   if (!plataformas.length || !p.runtime) return null; // sin suscripción en España o sin duración: fuera
-  const director = (p.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name).slice(0, 2).join(', ');
+  const directores = (p.credits?.crew || []).filter((c) => c.job === 'Director').slice(0, 2);
+  const director = (await Promise.all(directores.map(nombreLatino))).join(', ');
   return {
     id: p.id,
     title: p.title,
+    original: tituloOriginal(p),
     year: (p.release_date || '').slice(0, 4),
     dur: `${p.runtime} MIN`,
     dir: director.toUpperCase(),
     genre: p.genres.slice(0, 2).map((g) => g.name.toUpperCase()).join(' · '),
     poster: p.poster_path ? `https://image.tmdb.org/t/p/w500${p.poster_path}` : '',
+    nota: Math.round((p.vote_average || 0) * 10) / 10,
+    votos: p.vote_count || 0,
     plataformas,
     tags: traducir(p)
   };

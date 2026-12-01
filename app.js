@@ -232,6 +232,11 @@
     if (peli.poster) return '<img class="poster ' + (clase || '') + '" src="' + esc(peli.poster) + '" alt="Póster de ' + esc(peli.title) + '" loading="lazy">';
     return '<div class="poster ' + (clase || '') + '" style="background:' + esc(peli.color || '#333') + '">[PÓSTER]</div>';
   }
+  function original(peli) {
+    function n(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9áéíóúüñ]/g, ''); }
+    if (!peli.original || n(peli.original) === n(peli.title)) return '';
+    return '<span class="original">' + esc(peli.original) + '</span>';
+  }
   function datos(peli) {
     var plat = peli.marcas && peli.marcas.length ? peli.marcas.join(' · ') : '';
     return '<span class="dato">' + esc([peli.year, peli.dur, peli.dir].filter(Boolean).join(' · ')) + '</span>' +
@@ -274,7 +279,7 @@
       html += '<div class="carta' + (delante ? ' delante' : '') + '" style="left:' + CARTAS_X[i] + 'px;top:' + CT + 'px;transform:rotate(' + GIROS[i] + 'deg);opacity:' + (apagada ? 0.35 : 1) + '">';
       if (delante) {
         var p = ALMACEN[E.peli];
-        html += poster(p) + '<div class="datos"><span class="titulo-peli">' + esc(p.title) + '</span>' + datos(p) + '</div>';
+        html += poster(p) + '<div class="datos"><span class="titulo-peli">' + esc(p.title) + '</span>' + original(p) + datos(p) + '</div>';
         if (E.extra === null) {
           html += '<div class="acciones-carta"><button type="button" class="btn btn-lleno" data-accion="otra">ya la he visto</button>' +
             '<button type="button" class="btn btn-borde" data-accion="reset">volver a empezar</button></div>';
@@ -306,7 +311,7 @@
         ? '<span class="sello">al azar</span>'
         : '<span class="sello">Si ya la has visto…</span><span class="chiste">' + chiste + '</span>';
       extra.innerHTML = '<div class="extra" id="peli-extra">' + poster(x) + '<div class="info">' + cabecera +
-        '<span class="titulo-peli">' + esc(x.title) + '</span>' + datos(x) + '</div></div>';
+        '<span class="titulo-peli">' + esc(x.title) + '</span>' + original(x) + datos(x) + '</div></div>';
     } else {
       extra.innerHTML = '';
     }

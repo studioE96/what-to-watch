@@ -1,0 +1,298 @@
+// not sure what to watch? · studioE96
+// Lógica de la web: árbol de preguntas, filtros y revelación de la peli.
+
+(function () {
+  'use strict';
+
+  // ---------- Medidas del árbol ----------
+  var OY = 28;             // margen superior del árbol
+  var CT = 810;            // altura donde empiezan las cartas
+  var CARTAS_X = [20, 350, 680];
+  var GIROS = [-1.2, 0.8, 1.4];
+  var COLOR_LINEA = '#E5615B';
+
+  // ---------- Las preguntas ----------
+  // x, y: posición de la caja · Y / N: a dónde lleva el SÍ / NO
+  // p: puntos que suma a cada etiqueta · ex: etiquetas que descarta
+  // m: altura del codo de la línea · topic: si su tema ya está descartado, se salta
+  var NODOS = {
+    n1: { x: 370, y: 0, t: '¿Tienes más de 100 minutos?', Y: { to: 'n2', p: { larga: 3 }, ex: ['corta'], m: 120 }, N: { to: 'n2', p: { corta: 3 }, ex: ['larga'], m: 130 } },
+    n2: { x: 370, y: 150, t: '¿Seguimos con algo tranquilo?', Y: { to: 'n4', p: { tranquilo: 3 }, ex: ['miedo', 'accion', 'movido'], m: 262 }, N: { to: 'n3', p: { movido: 3 }, ex: ['tranquilo'], m: 262 } },
+    n4: { x: 160, y: 290, r: 412, topic: 'llorar', t: '¿Te apetece una buena llorera?', Y: { to: 'n7', p: { llorar: 3 }, ex: [], m: 412 }, N: { to: 'n6', p: { comfort: 2 }, ex: ['llorar'], m: 422 } },
+    n3: { x: 580, y: 290, topic: 'cabeza', t: '¿Quieres que te explote la cabeza?', Y: { to: 'n5', p: { cabeza: 3 }, ex: [], m: 412 }, N: { to: 'n8', p: {}, ex: ['cabeza'], m: 412 } },
+    n6: { x: 90, y: 460, r: 582, topic: 'risa', t: '¿Te hacen falta unas carcajadas?', Y: { to: 'n7', p: { risa: 3 }, ex: [], m: 582 }, N: { to: 'n7', p: { romance: 2 }, ex: ['risa'], m: 592 } },
+    n5: { x: 450, y: 460, r: 582, topic: 'misterio', t: '¿Resolvemos un misterio?', Y: { to: 'n7', p: { misterio: 3 }, ex: [], m: 582 }, N: { to: 'n7', p: {}, ex: ['misterio'], m: 592 } },
+    n8: { x: 710, y: 460, r: 602, topic: 'miedo', t: '¿Pasamos un poco de miedo?', Y: { to: 'n7', p: { miedo: 3 }, ex: [], m: 602 }, N: { to: 'n7', p: { accion: 3 }, ex: ['miedo'], m: 612 } },
+    n7: { x: 310, y: 640, t: '¿Le damos una oportunidad a la animación?', Y: { to: null, p: { animacion: 3 }, ex: ['real'] }, N: { to: null, p: { real: 2 }, ex: ['animacion'] } }
+  };
+
+  // Si no hay ninguna peli perfecta, se cede primero en esto (nunca en lo emocional)
+  var CEDER = [['corta', 'larga'], ['real', 'animacion']];
+
+  var CHISTES = [
+    'HAS VISTO MÁS PELIS QUE EL PROYECCIONISTA DE TU BARRIO. ESTA ES LA QUE MÁS SE ACERCA',
+    'TU LETTERBOXD DEBE DE ESTAR ARDIENDO. NO QUEDA NINGUNA EXACTA, PERO ESTA ANDA CERCA',
+    '¿SEGURO QUE NO VIVES EN UNA FILMOTECA? ESTO ES LO MÁS PARECIDO QUE NOS QUEDA',
+    'NI LOS CRÍTICOS DE CANNES HAN VISTO TANTO. TOMA, LA QUE MÁS SE PARECE'
+  ];
+  var AGOTADO = 'TE HAS VISTO EL CATÁLOGO ENTERO. VUELVE MAÑANA (O SAL A QUE TE DÉ EL AIRE, QUE TAMBIÉN ESTÁ BIEN)';
+
+  var ALMACEN = [];
+
+  // ---------- Estado ----------
+  function inicial() {
+    return { cur: 'n1', respuestas: {}, siguiente: {}, carta: null, peli: null, extra: null, modoExtra: null, vistas: [], agotado: false };
+  }
+  var E = inicial();
+
+  // ---------- Filtros ----------
+  function descartadas(resp) {
+    var ex = [];
+    Object.keys(resp).forEach(function (id) { var e = NODOS[id][resp[id]]; if (e && e.ex) ex = ex.concat(e.ex); });
+    return ex;
+  }
+  function choques(peli, resp) {
+    var ex = descartadas(resp);
+    return peli.tags.filter(function (t) { return ex.indexOf(t) >= 0; }).length;
+  }
+  function puntos(peli, resp) {
+    var s = 0;
+    Object.keys(resp).forEach(function (id) {
+      var e = NODOS[id][resp[id]]; if (!e) return;
+      var p = e.p;
+      Object.keys(p).forEach(function (tag) { if (peli.tags.indexOf(tag) >= 0) s += p[tag]; });
+    });
+    return s - 10 * choques(peli, resp);
+  }
+  function resolver(to, resp) {
+    if (!to) return null;
+    var fin = resp.n7 !== undefined ? null : 'n7';
+    if (to === 'n7') return fin;
+    if (resp[to] !== undefined || Object.keys(resp).length >= 4) return fin;
+    var tema = NODOS[to].topic;
+    if (tema && descartadas(resp).indexOf(tema) >= 0) return fin;
+    return to;
+  }
+  function quedan(id, resp) {
+    if (!id) return 0;
+    if (id === 'n7') return 1;
+    var a = Object.assign({}, resp); a[id] = '?';
+    var mejor = 99;
+    ['Y', 'N'].forEach(function (k) { mejor = Math.min(mejor, quedan(resolver(NODOS[id][k].to, a), a)); });
+    return 1 + mejor;
+  }
+  function mejorPeli(resp, vistas) {
+    var libres = ALMACEN.map(function (_, i) { return i; }).filter(function (i) { return vistas.indexOf(i) < 0; });
+    if (!libres.length) return { i: -1, cedido: false };
+    var ex = descartadas(resp), cedido = false;
+    function vale(i, lista) { return !ALMACEN[i].tags.some(function (t) { return lista.indexOf(t) >= 0; }); }
+    var cand = libres.filter(function (i) { return vale(i, ex); });
+    for (var r = 0; !cand.length && r < CEDER.length; r++) {
+      var blandas = CEDER.slice(0, r + 1).reduce(function (a, x) { return a.concat(x); }, []);
+      var duras = ex.filter(function (t) { return blandas.indexOf(t) < 0; });
+      cand = libres.filter(function (i) { return vale(i, duras); });
+      cedido = cand.length > 0;
+    }
+    if (!cand.length && vistas.length) return { i: -1, cedido: false };
+    if (!cand.length) {
+      var menos = Math.min.apply(null, libres.map(function (i) { return choques(ALMACEN[i], resp); }));
+      cand = libres.filter(function (i) { return choques(ALMACEN[i], resp) === menos; });
+      cedido = true;
+    }
+    var top = Math.max.apply(null, cand.map(function (i) { return puntos(ALMACEN[i], resp); }));
+    var empates = cand.filter(function (i) { return puntos(ALMACEN[i], resp) === top; });
+    return { i: empates[Math.floor(Math.random() * empates.length)], cedido: cedido };
+  }
+
+  // ---------- Acciones ----------
+  function responder(id, k) {
+    if (E.cur !== id) return;
+    E.respuestas[id] = k;
+    var nx = resolver(NODOS[id][k].to, E.respuestas);
+    E.siguiente[id] = nx;
+    if (nx) { E.cur = nx; pintar(); return; }
+    E.cur = null;
+    if (!ALMACEN.length) { E.agotado = true; pintar(); document.getElementById('agotado').textContent = 'NO SE HA PODIDO CARGAR EL ALMACÉN DE PELIS. PRUEBA A RECARGAR LA PÁGINA'; return; }
+    var r = mejorPeli(E.respuestas, []);
+    E.peli = r.i < 0 ? Math.floor(Math.random() * ALMACEN.length) : r.i;
+    E.carta = Math.floor(Math.random() * 3);
+    E.vistas = [E.peli];
+    E.extra = null; E.modoExtra = null; E.agotado = false;
+    pintar();
+  }
+  function otra() {
+    var azar = E.modoExtra === 'riesgo' && E.carta === null;
+    var pick;
+    if (azar) {
+      var libres = ALMACEN.map(function (_, i) { return i; }).filter(function (i) { return E.vistas.indexOf(i) < 0; });
+      pick = libres.length ? libres[Math.floor(Math.random() * libres.length)] : -1;
+    } else {
+      pick = mejorPeli(E.respuestas, E.vistas).i;
+    }
+    if (pick < 0) { E.agotado = true; pintar(); return; }
+    E.extra = pick; E.modoExtra = azar ? 'riesgo' : 'otra'; E.vistas.push(pick);
+    pintar(); bajarAPeli();
+  }
+  function alAzar() {
+    var libres = ALMACEN.map(function (_, i) { return i; }).filter(function (i) { return E.vistas.indexOf(i) < 0; });
+    if (!libres.length) libres = ALMACEN.map(function (_, i) { return i; });
+    var pick = libres[Math.floor(Math.random() * libres.length)];
+    E.extra = pick; E.modoExtra = 'riesgo'; E.vistas.push(pick); E.agotado = false;
+    pintar(); bajarAPeli();
+  }
+  function reiniciar() {
+    E = inicial(); pintar();
+    document.getElementById('arriba').scrollIntoView({ block: 'start' });
+  }
+  function bajarAPeli() {
+    var el = document.getElementById('peli-extra');
+    if (el) el.scrollIntoView({ block: 'center' });
+  }
+
+  // ---------- Dibujo a mano ----------
+  function azarFijo(seed) { var x = Math.sin(seed * 12.9898) * 43758.5453; return x - Math.floor(x); }
+  function trazoTembloroso(pts, seed, amp, ox, oy) {
+    var out = [], k = 0;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1];
+      var len = Math.sqrt(dx * dx + dy * dy) || 1, pasos = Math.max(1, Math.round(len / 34));
+      var nx = -dy / len, ny = dx / len;
+      for (var j = (i === 0 ? 0 : 1); j <= pasos; j++) {
+        var t = j / pasos;
+        var off = (j > 0 && j < pasos) ? (azarFijo(seed + (k++)) - 0.5) * 2 * amp : (azarFijo(seed + 50 + (k++)) - 0.5) * amp * 0.6;
+        out.push([a[0] + dx * t + nx * off - ox, a[1] + dy * t + ny * off - oy]);
+      }
+    }
+    var d = 'M ' + out[0][0].toFixed(1) + ' ' + out[0][1].toFixed(1);
+    for (var q = 1; q < out.length - 1; q++) {
+      d += ' Q ' + out[q][0].toFixed(1) + ' ' + out[q][1].toFixed(1) + ' ' + ((out[q][0] + out[q + 1][0]) / 2).toFixed(1) + ' ' + ((out[q][1] + out[q + 1][1]) / 2).toFixed(1);
+    }
+    var u = out[out.length - 1];
+    return d + ' L ' + u[0].toFixed(1) + ' ' + u[1].toFixed(1);
+  }
+  function linea(pts, seed, flecha) {
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    var minx = Math.min.apply(null, xs) - 10, maxx = Math.max.apply(null, xs) + 10;
+    var miny = Math.min.apply(null, ys) - 10, maxy = Math.max.apply(null, ys) + 10;
+    var w = maxx - minx, h = maxy - miny;
+    var d = trazoTembloroso(pts, seed, 1.8, minx, miny), d2 = trazoTembloroso(pts, seed + 300, 2.2, minx, miny);
+    if (flecha) {
+      var ex = flecha[0] - minx, ey = flecha[1] - miny;
+      d += ' M ' + (ex - 7) + ' ' + (ey - 10) + ' L ' + ex + ' ' + ey + ' L ' + (ex + 6.5) + ' ' + (ey - 11);
+      d2 += ' M ' + (ex - 6) + ' ' + (ey - 11) + ' L ' + (ex + 0.5) + ' ' + (ey - 1) + ' L ' + (ex + 7) + ' ' + (ey - 9);
+    }
+    return '<svg class="trazo" aria-hidden="true" style="left:' + minx + 'px;top:' + miny + 'px;width:' + w + 'px;height:' + h + 'px" viewBox="0 0 ' + w + ' ' + h + '">' +
+      '<path d="' + d + '" fill="none" stroke="' + COLOR_LINEA + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + d2 + '" fill="none" stroke="' + COLOR_LINEA + '" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/></svg>';
+  }
+
+  // ---------- Pintar ----------
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function poster(peli, clase) {
+    if (peli.poster) return '<img class="poster ' + (clase || '') + '" src="' + esc(peli.poster) + '" alt="Póster de ' + esc(peli.title) + '" loading="lazy">';
+    return '<div class="poster ' + (clase || '') + '" style="background:' + esc(peli.color || '#333') + '">[PÓSTER]</div>';
+  }
+  function datos(peli) {
+    var plat = peli.plataformas && peli.plataformas.length ? peli.plataformas.join(' · ') : '';
+    return '<span class="dato">' + esc([peli.year, peli.dur, peli.dir].filter(Boolean).join(' · ')) + '</span>' +
+      '<span class="dato">' + esc(peli.genre) + '</span>' +
+      (plat ? '<span class="dato">' + esc(plat) + '</span>' : '');
+  }
+
+  function pintar() {
+    var html = '', seed = 1, resueltos = E.carta !== null;
+    var nodo1 = NODOS.n1;
+    html += '<span class="inicio" style="left:' + (nodo1.x + 2) + 'px;top:-6px">start</span>';
+
+    Object.keys(NODOS).forEach(function (id) {
+      var n = NODOS[id];
+      var resp = E.respuestas[id], activa = E.cur === id, pendiente = resp === undefined && !activa;
+      ['Y', 'N'].forEach(function (k) {
+        seed += 17;
+        if (resp !== k) return;
+        var e = n[k], x0 = n.x + (k === 'Y' ? 82 : 138), y0 = n.y + OY + 86, tgt = E.siguiente[id];
+        if (tgt) {
+          var T = NODOS[tgt], tx = T.x + 110, ty = T.y + OY + 2, ym = (tgt === e.to ? e.m : (n.r || 360)) + OY;
+          html += linea([[x0, y0], [x0, ym], [tx, ym], [tx, ty]], seed);
+        } else if (resueltos) {
+          var wx = CARTAS_X[E.carta] + 130, ym2 = CT - 34;
+          html += linea([[x0, y0], [x0, ym2], [wx, ym2], [wx, CT - 8]], seed, [wx, CT - 8]);
+        }
+      });
+      var op = pendiente ? (resueltos ? 0.18 : 0.4) : 1;
+      html += '<div class="pregunta' + (activa ? ' activa' : '') + '" style="left:' + n.x + 'px;top:' + (n.y + OY) + 'px;opacity:' + op + '">' + esc(n.t) + '</div>';
+      ['Y', 'N'].forEach(function (k) {
+        var elegida = resp === k;
+        var opt = activa ? 1 : (resp !== undefined ? (elegida ? 1 : 0.3) : (resueltos ? 0.15 : 0.35));
+        html += '<button type="button" class="etiqueta' + (activa ? ' activa' : '') + (elegida ? ' elegida' : '') + '" data-nodo="' + id + '" data-k="' + k + '"' +
+          (activa ? '' : ' disabled') + ' aria-label="' + (k === 'Y' ? 'Sí' : 'No') + ': ' + esc(n.t) + '" style="left:' + (n.x + (k === 'Y' ? 58 : 114)) + 'px;top:' + (n.y + OY + 60) + 'px;opacity:' + opt + '">' + (k === 'Y' ? 'sí' : 'no') + '</button>';
+      });
+    });
+
+    [0, 1, 2].forEach(function (i) {
+      var delante = E.carta === i && E.peli !== null, apagada = resueltos && !delante;
+      html += '<div class="carta" style="left:' + CARTAS_X[i] + 'px;top:' + CT + 'px;transform:rotate(' + GIROS[i] + 'deg);opacity:' + (apagada ? 0.35 : 1) + '">';
+      if (delante) {
+        var p = ALMACEN[E.peli];
+        html += poster(p) + '<div class="datos"><span class="titulo-peli">' + esc(p.title) + '</span>' + datos(p) + '</div>';
+      } else {
+        html += '<div class="reverso" aria-hidden="true">?</div>';
+      }
+      html += '</div>';
+    });
+    document.getElementById('arbol').innerHTML = html;
+
+    // Palomitas y refresco
+    var n = Object.keys(E.respuestas).length;
+    var frac = resueltos ? 1 : (n === 0 ? 0 : n / (n + quedan(E.cur, E.respuestas)));
+    var pal = document.getElementById('llenoPalomitas'), ref = document.getElementById('llenoRefresco');
+    pal.setAttribute('y', 114 - 104 * frac); pal.setAttribute('height', 104 * frac);
+    ref.setAttribute('y', 114 - 74 * frac); ref.setAttribute('height', 74 * frac);
+    document.getElementById('progreso').setAttribute('aria-label', resueltos ? 'Peli elegida' : 'Progreso: ' + n + ' preguntas contestadas');
+
+    // Peli extra
+    var extra = document.getElementById('extra');
+    if (E.extra !== null) {
+      var x = ALMACEN[E.extra], chiste = CHISTES[E.vistas.length % CHISTES.length];
+      var cabecera = E.modoExtra === 'riesgo'
+        ? '<span class="sello">al azar</span>'
+        : '<span class="sello">Si ya la has visto…</span><span class="chiste">' + chiste + '</span>';
+      extra.innerHTML = '<div class="extra" id="peli-extra">' + poster(x) + '<div class="info">' + cabecera +
+        '<span class="titulo-peli">' + esc(x.title) + '</span>' + datos(x) + '</div></div>';
+    } else {
+      extra.innerHTML = '';
+    }
+    var ag = document.getElementById('agotado');
+    ag.hidden = !E.agotado; ag.textContent = E.agotado ? AGOTADO : '';
+
+    document.getElementById('cajaRiesgo').hidden = resueltos;
+    document.getElementById('btnOtra').hidden = !(resueltos || E.extra !== null);
+    document.getElementById('btnReset').hidden = !(resueltos || E.extra !== null || n > 0);
+  }
+
+  // ---------- Arranque ----------
+  function fechaHoy() {
+    var d = new Date();
+    function z(v) { return (v < 10 ? '0' : '') + v; }
+    document.getElementById('fecha').textContent = z(d.getDate()) + '.' + z(d.getMonth() + 1) + '.' + d.getFullYear();
+    document.getElementById('edicion').textContent = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+  }
+
+  document.getElementById('arbol').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.etiqueta');
+    if (b && !b.disabled) responder(b.dataset.nodo, b.dataset.k);
+  });
+  document.getElementById('btnAzar').addEventListener('click', alAzar);
+  document.getElementById('btnOtra').addEventListener('click', otra);
+  document.getElementById('btnReset').addEventListener('click', reiniciar);
+
+  fechaHoy();
+  pintar();
+  fetch('almacen.json', { cache: 'no-cache' })
+    .then(function (r) { return r.json(); })
+    .then(function (datos) { ALMACEN = datos.pelis || []; })
+    .catch(function () { console.warn('No se pudo cargar almacen.json'); });
+
+  // Para hacer pruebas desde la consola del navegador
+  window.__notsure = { NODOS: NODOS, estado: function () { return E; }, almacen: function () { return ALMACEN; } };
+})();

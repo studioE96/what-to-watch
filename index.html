@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>not sure what to watch? · studioE96</title>
+<meta name="description" content="Un fanzine de cine que te elige peli con un árbol de preguntas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Permanent+Marker&family=Limelight&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%9F%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="pagina">
+  <div class="contenedor" id="arriba">
+
+    <div class="cabecera"><span id="fecha"></span></div>
+
+    <div class="fila-titulo">
+      <h1 class="titulo" aria-label="not sure what to watch?">
+        <span class="boleto crema" aria-hidden="true">
+          <span class="matriz derecha"><span class="edicion">Nº <span id="edicion"></span></span></span>
+          <span class="palabra">not sure</span>
+        </span>
+        <span class="boleto salmon" aria-hidden="true">
+          <span class="palabra">what to</span>
+          <span class="matriz izquierda"></span>
+        </span>
+        <span class="boleto mostaza" aria-hidden="true">
+          <span class="matriz derecha"></span>
+          <span class="palabra">watch?</span>
+        </span>
+      </h1>
+
+      <div class="caja-riesgo" id="cajaRiesgo">
+        <span>Solo para personas arriesgadas.</span>
+        <button type="button" class="btn btn-lleno" id="btnAzar">AL AZAR</button>
+      </div>
+    </div>
+
+    <div class="scroll-arbol">
+      <div class="arbol" id="arbol"></div>
+    </div>
+
+    <div class="progreso" role="img" id="progreso" aria-label="Progreso: 0 preguntas">
+      <svg width="46" height="69" viewBox="0 0 80 120" aria-hidden="true">
+        <defs><clipPath id="clip-palomitas"><path d="M12 44 L 68 44 L 60 114 L 20 114 Z"/><circle cx="20" cy="38" r="10"/><circle cx="34" cy="29" r="12"/><circle cx="51" cy="30" r="11"/><circle cx="63" cy="39" r="9"/><circle cx="42" cy="18" r="9"/></clipPath></defs>
+        <rect id="llenoPalomitas" x="0" y="114" width="80" height="0" fill="#E8C547" clip-path="url(#clip-palomitas)"/>
+        <path d="M12 44 Q 40 41 68 44 L 60 114 Q 40 116 20 114 Z" fill="none" stroke="#F2F0EB" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M27 45 L 30 113 M 40 44 L 40 115 M 53 45 L 50 113" fill="none" stroke="#F2F0EB" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+        <path d="M11 42 C 6 32, 16 24, 24 29 C 24 18, 40 14, 44 22 C 48 10, 62 14, 58 24 C 68 22, 74 34, 68 42" fill="none" stroke="#F2F0EB" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <svg width="41" height="69" viewBox="0 0 72 120" aria-hidden="true">
+        <defs><clipPath id="clip-refresco"><path d="M15 40 L 57 40 L 51 114 L 21 114 Z"/></clipPath></defs>
+        <rect id="llenoRefresco" x="0" y="114" width="72" height="0" fill="#E5615B" clip-path="url(#clip-refresco)"/>
+        <path d="M15 40 L 57 40 L 51 114 Q 36 116 21 114 Z" fill="none" stroke="#F2F0EB" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M9 32 Q 36 29 63 32 L 61 40 L 11 40 Z" fill="none" stroke="#F2F0EB" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M42 31 L 50 6 L 59 7" fill="none" stroke="#F2F0EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div id="extra"></div>
+    <p class="agotado" id="agotado" aria-live="polite" hidden></p>
+
+    <div class="botones">
+      <button type="button" class="btn btn-lleno" id="btnOtra" hidden>ya la he visto</button>
+      <button type="button" class="btn btn-borde" id="btnReset" hidden>volver a empezar</button>
+    </div>
+
+    <footer class="pie">
+      <span class="aviso">Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB. Plataformas: JustWatch.
+        <a href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="tmdb-logo.svg" alt="TMDB" class="logo-tmdb" onerror="this.replaceWith(document.createTextNode('TMDB'))"></a>
+      </span>
+      <span>studioE96</span>
+    </footer>
+
+  </div>
+  <div class="grano" aria-hidden="true"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

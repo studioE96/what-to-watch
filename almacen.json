@@ -1,0 +1,433 @@
+{
+ "generado": null,
+ "pais": "ES",
+ "demo": true,
+ "total": 24,
+ "pelis": [
+  {
+   "id": 1,
+   "title": "Coco",
+   "year": "2017",
+   "dur": "105 MIN",
+   "dir": "LEE UNKRICH",
+   "genre": "ANIMACIÓN · FAMILIA",
+   "poster": "",
+   "color": "#D98A5B",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "tranquilo",
+    "llorar",
+    "comfort",
+    "animacion"
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Coherence",
+   "year": "2013",
+   "dur": "89 MIN",
+   "dir": "JAMES WARD BYRKIT",
+   "genre": "CIENCIA FICCIÓN · MISTERIO",
+   "poster": "",
+   "color": "#8EA2B6",
+   "plataformas": [],
+   "tags": [
+    "corta",
+    "movido",
+    "misterio",
+    "cabeza",
+    "real"
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Paddington 2",
+   "year": "2017",
+   "dur": "103 MIN",
+   "dir": "PAUL KING",
+   "genre": "COMEDIA · FAMILIA",
+   "poster": "",
+   "color": "#D8B65E",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "tranquilo",
+    "comfort",
+    "risa",
+    "real"
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Amélie",
+   "year": "2001",
+   "dur": "122 MIN",
+   "dir": "JEAN-PIERRE JEUNET",
+   "genre": "COMEDIA · ROMANCE",
+   "poster": "",
+   "color": "#B9644F",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "tranquilo",
+    "risa",
+    "romance",
+    "comfort",
+    "real"
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Moon",
+   "year": "2009",
+   "dur": "97 MIN",
+   "dir": "DUNCAN JONES",
+   "genre": "CIENCIA FICCIÓN · DRAMA",
+   "poster": "",
+   "color": "#9A9C9F",
+   "plataformas": [],
+   "tags": [
+    "corta",
+    "movido",
+    "cabeza",
+    "real"
+   ]
+  },
+  {
+   "id": 6,
+   "title": "Lo que hacemos en las sombras",
+   "year": "2014",
+   "dur": "86 MIN",
+   "dir": "CLEMENT, WAITITI",
+   "genre": "COMEDIA · TERROR",
+   "poster": "",
+   "color": "#85769A",
+   "plataformas": [],
+   "tags": [
+    "corta",
+    "tranquilo",
+    "risa",
+    "real"
+   ]
+  },
+  {
+   "id": 7,
+   "title": "Up",
+   "year": "2009",
+   "dur": "96 MIN",
+   "dir": "PETE DOCTER",
+   "genre": "ANIMACIÓN · AVENTURA",
+   "poster": "",
+   "color": "#86B6CF",
+   "plataformas": [],
+   "tags": [
+    "corta",
+    "tranquilo",
+    "llorar",
+    "comfort",
+    "animacion"
+   ]
+  },
+  {
+   "id": 8,
+   "title": "Interstellar",
+   "year": "2014",
+   "dur": "169 MIN",
+   "dir": "CHRISTOPHER NOLAN",
+   "genre": "CIENCIA FICCIÓN · DRAMA",
+   "poster": "",
+   "color": "#76868F",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "movido",
+    "llorar",
+    "cabeza",
+    "real"
+   ]
+  },
+  {
+   "id": 9,
+   "title": "Puñales por la espalda",
+   "year": "2019",
+   "dur": "130 MIN",
+   "dir": "RIAN JOHNSON",
+   "genre": "MISTERIO · COMEDIA",
+   "poster": "",
+   "color": "#A9835D",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "movido",
+    "misterio",
+    "risa",
+    "real"
+   ]
+  },
+  {
+   "id": 10,
+   "title": "Whiplash",
+   "year": "2014",
+   "dur": "106 MIN",
+   "dir": "DAMIEN CHAZELLE",
+   "genre": "DRAMA · MÚSICA",
+   "poster": "",
+   "color": "#CF9A3E",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "tranquilo",
+    "real"
+   ]
+  },
+  {
+   "id": 11,
+   "title": "La La Land",
+   "year": "2016",
+   "dur": "128 MIN",
+   "dir": "DAMIEN CHAZELLE",
+   "genre": "MUSICAL · ROMANCE",
+   "poster": "",
+   "color": "#7480B8",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "tranquilo",
+    "romance",
+    "llorar",
+    "real"
+   ]
+  },
+  {
+   "id": 12,
+   "title": "Spider-Man: Cruzando el Multiverso",
+   "year": "2023",
+   "dur": "140 MIN",
+   "dir": "DOS SANTOS, POWERS, THOMPSON",
+   "genre": "ANIMACIÓN · ACCIÓN",
+   "poster": "",
+   "color": "#C75D55",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "movido",
+    "accion",
+    "risa",
+    "animacion"
+   ]
+  },
+  {
+   "id": 13,
+   "title": "Mi vecino Totoro",
+   "year": "1988",
+   "dur": "86 MIN",
+   "dir": "HAYAO MIYAZAKI",
+   "genre": "ANIMACIÓN · FAMILIA",
+   "poster": "",
+   "color": "#88AE7C",
+   "plataformas": [],
+   "tags": [
+    "corta",
+    "tranquilo",
+    "comfort",
+    "animacion"
+   ]
+  },
+  {
+   "id": 14,
+   "title": "Memento",
+   "year": "2000",
+   "dur": "113 MIN",
+   "dir": "CHRISTOPHER NOLAN",
+   "genre": "THRILLER · MISTERIO",
+   "poster": "",
+   "color": "#958B7E",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "movido",
+    "misterio",
+    "cabeza",
+    "real"
+   ]
+  },
+  {
+   "id": 15,
+   "title": "Little Miss Sunshine",
+   "year": "2006",
+   "dur": "101 MIN",
+   "dir": "DAYTON, FARIS",
+   "genre": "COMEDIA · DRAMA",
+   "poster": "",
+   "color": "#DDBC45",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "tranquilo",
+    "risa",
+    "comfort",
+    "real"
+   ]
+  },
+  {
+   "id": 16,
+   "title": "Aftersun",
+   "year": "2022",
+   "dur": "101 MIN",
+   "dir": "CHARLOTTE WELLS",
+   "genre": "DRAMA",
+   "poster": "",
+   "color": "#7AA9AB",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "tranquilo",
+    "llorar",
+    "real"
+   ]
+  },
+  {
+   "id": 17,
+   "title": "Cazando salvajes",
+   "year": "2016",
+   "dur": "101 MIN",
+   "dir": "TAIKA WAITITI",
+   "genre": "COMEDIA · AVENTURA",
+   "poster": "",
+   "color": "#94A267",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "tranquilo",
+    "risa",
+    "comfort",
+    "real"
+   ]
+  },
+  {
+   "id": 18,
+   "title": "Origen",
+   "year": "2010",
+   "dur": "148 MIN",
+   "dir": "CHRISTOPHER NOLAN",
+   "genre": "CIENCIA FICCIÓN · ACCIÓN",
+   "poster": "",
+   "color": "#6C7B8A",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "movido",
+    "accion",
+    "misterio",
+    "cabeza",
+    "real"
+   ]
+  },
+  {
+   "id": 19,
+   "title": "Déjame salir",
+   "year": "2017",
+   "dur": "104 MIN",
+   "dir": "JORDAN PEELE",
+   "genre": "TERROR · MISTERIO",
+   "poster": "",
+   "color": "#9C6658",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "movido",
+    "misterio",
+    "miedo",
+    "real"
+   ]
+  },
+  {
+   "id": 20,
+   "title": "Paprika",
+   "year": "2006",
+   "dur": "90 MIN",
+   "dir": "SATOSHI KON",
+   "genre": "ANIMACIÓN · CIENCIA FICCIÓN",
+   "poster": "",
+   "color": "#BE7798",
+   "plataformas": [],
+   "tags": [
+    "corta",
+    "movido",
+    "cabeza",
+    "animacion"
+   ]
+  },
+  {
+   "id": 21,
+   "title": "Hereditary",
+   "year": "2018",
+   "dur": "127 MIN",
+   "dir": "ARI ASTER",
+   "genre": "TERROR · DRAMA",
+   "poster": "",
+   "color": "#8C6A5A",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "movido",
+    "miedo",
+    "llorar",
+    "real"
+   ]
+  },
+  {
+   "id": 22,
+   "title": "La bruja",
+   "year": "2015",
+   "dur": "92 MIN",
+   "dir": "ROBERT EGGERS",
+   "genre": "TERROR · MISTERIO",
+   "poster": "",
+   "color": "#6F7462",
+   "plataformas": [],
+   "tags": [
+    "corta",
+    "movido",
+    "miedo",
+    "misterio",
+    "real"
+   ]
+  },
+  {
+   "id": 23,
+   "title": "It Follows",
+   "year": "2014",
+   "dur": "100 MIN",
+   "dir": "DAVID ROBERT MITCHELL",
+   "genre": "TERROR",
+   "poster": "",
+   "color": "#7D6E8E",
+   "plataformas": [],
+   "tags": [
+    "corta",
+    "movido",
+    "miedo",
+    "real"
+   ]
+  },
+  {
+   "id": 24,
+   "title": "Mad Max: Furia en la carretera",
+   "year": "2015",
+   "dur": "120 MIN",
+   "dir": "GEORGE MILLER",
+   "genre": "ACCIÓN · AVENTURA",
+   "poster": "",
+   "color": "#C98A4B",
+   "plataformas": [],
+   "tags": [
+    "larga",
+    "movido",
+    "accion",
+    "real"
+   ]
+  }
+ ]
+}

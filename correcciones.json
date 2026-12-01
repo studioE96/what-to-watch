@@ -1,0 +1,5 @@
+{
+  "_como_usarlo": "Cada número es el ID de la peli en TMDB (sale en su dirección: themoviedb.org/movie/372058-...). Pon solo los datos que quieras corregir: title, year, dur, dir, genre.",
+  "372058": { "title": "Your Name." },
+  "378064": { "dir": "NAOKO YAMADA" }
+}

@@ -46,7 +46,14 @@ body { margin: 0; background: var(--fondo); color: var(--texto); font-family: In
 .edicion { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--maquina); font-size: 12px; font-weight: 500; letter-spacing: .12em; }
 
 .caja-riesgo { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: fit-content; padding: 18px 22px 20px; border: 1.5px dashed var(--linea); border-radius: var(--boceto); }
-.caja-riesgo span { font-size: 14px; line-height: 1.45; color: var(--gris); white-space: nowrap; }
+.caja-riesgo { max-width: 320px; }
+.frase-riesgo { font-size: 14px; line-height: 1.45; color: var(--gris); white-space: nowrap; }
+.mis-plataformas { font-family: var(--maquina); font-size: 11px; letter-spacing: .06em; color: var(--gris); text-transform: uppercase; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips:empty { display: none; }
+.chip { font-family: var(--maquina); font-size: 11px; padding: 5px 10px; border-radius: var(--pastilla); background: transparent; color: var(--gris); border: 1.5px solid var(--linea); cursor: pointer; }
+.chip[aria-pressed="true"] { color: var(--fondo); background: var(--texto); border-color: var(--texto); }
+.chip:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
 
 /* Botones */
 .btn { font-family: var(--mano); font-size: 18px; padding: 10px 26px; cursor: pointer; border-radius: var(--boceto); }
@@ -85,6 +92,9 @@ body { margin: 0; background: var(--fondo); color: var(--texto); font-family: In
 .dato { font-family: var(--maquina); font-size: 12px; color: var(--gris); letter-spacing: .04em; }
 .datos { display: flex; flex-direction: column; gap: 6px; }
 
+.acciones-carta { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
+.acciones-carta .btn { font-size: 16px; padding: 8px 16px; }
+
 /* Progreso */
 .progreso { display: flex; justify-content: center; align-items: flex-end; gap: 12px; }
 .progreso rect { transition: y .5s ease, height .5s ease; }
@@ -106,7 +116,7 @@ body { margin: 0; background: var(--fondo); color: var(--texto); font-family: In
 @media (max-width: 640px) {
   .boleto.salmon { margin-left: 28px; }
   .boleto.mostaza { margin-left: 56px; }
-  .caja-riesgo span { white-space: normal; }
+  .frase-riesgo { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

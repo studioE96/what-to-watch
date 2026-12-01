@@ -40,6 +40,24 @@
   var AGOTADO = 'TE HAS VISTO EL CATÁLOGO ENTERO. VUELVE MAÑANA (O SAL A QUE TE DÉ EL AIRE, QUE TAMBIÉN ESTÁ BIEN)';
 
   var ALMACEN = [];
+  var MIS_PLATAFORMAS = [];   // las que marca el visitante en la caja de AL AZAR
+
+  // Junta las variantes de cada plataforma bajo un solo nombre
+  var MARCAS = [
+    ['movistar', 'Movistar Plus+'], ['prime video', 'Prime Video'], ['disney', 'Disney+'], ['netflix', 'Netflix'],
+    ['filmin', 'Filmin'], ['skyshowtime', 'SkyShowtime'], ['sky showtime', 'SkyShowtime'], ['hbo max', 'HBO Max'],
+    ['apple tv', 'Apple TV'], ['mubi', 'MUBI'], ['atres', 'Atresplayer'], ['tivify', 'Tivify'], ['flixol', 'FlixOlé'],
+    ['crunchyroll', 'Crunchyroll']
+  ];
+  function marca(nombre) {
+    var n = nombre.toLowerCase();
+    for (var i = 0; i < MARCAS.length; i++) if (n.indexOf(MARCAS[i][0]) >= 0) return MARCAS[i][1];
+    return nombre.replace(/ Amazon Channel$/i, '').trim();
+  }
+  function tengoAcceso(peli) {
+    if (!MIS_PLATAFORMAS.length) return true;
+    return (peli.marcas || []).some(function (m) { return MIS_PLATAFORMAS.indexOf(m) >= 0; });
+  }
 
   // ---------- Estado ----------
   function inicial() {
@@ -141,7 +159,7 @@
     var azar = E.modoExtra === 'riesgo' && E.carta === null;
     var pick;
     if (azar) {
-      var libres = ALMACEN.map(function (_, i) { return i; }).filter(function (i) { return E.vistas.indexOf(i) < 0; });
+      var libres = ALMACEN.map(function (_, i) { return i; }).filter(function (i) { return E.vistas.indexOf(i) < 0 && tengoAcceso(ALMACEN[i]); });
       pick = libres.length ? libres[Math.floor(Math.random() * libres.length)] : -1;
     } else {
       pick = mejorPeli(E.respuestas, E.vistas).i;
@@ -151,7 +169,8 @@
     pintar(); bajarAPeli();
   }
   function alAzar() {
-    var libres = ALMACEN.map(function (_, i) { return i; }).filter(function (i) { return E.vistas.indexOf(i) < 0; });
+    var libres = ALMACEN.map(function (_, i) { return i; }).filter(function (i) { return E.vistas.indexOf(i) < 0 && tengoAcceso(ALMACEN[i]); });
+    if (!libres.length) libres = ALMACEN.map(function (_, i) { return i; }).filter(function (i) { return tengoAcceso(ALMACEN[i]); });
     if (!libres.length) libres = ALMACEN.map(function (_, i) { return i; });
     var pick = libres[Math.floor(Math.random() * libres.length)];
     E.extra = pick; E.modoExtra = 'riesgo'; E.vistas.push(pick); E.agotado = false;
@@ -214,7 +233,7 @@
     return '<div class="poster ' + (clase || '') + '" style="background:' + esc(peli.color || '#333') + '">[PÓSTER]</div>';
   }
   function datos(peli) {
-    var plat = peli.plataformas && peli.plataformas.length ? peli.plataformas.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' · ') : '';
+    var plat = peli.marcas && peli.marcas.length ? peli.marcas.join(' · ') : '';
     return '<span class="dato">' + esc([peli.year, peli.dur, peli.dir].filter(Boolean).join(' · ')) + '</span>' +
       '<span class="dato">' + esc(peli.genre) + '</span>' +
       (plat ? '<span class="dato">' + esc(plat) + '</span>' : '');
@@ -256,6 +275,10 @@
       if (delante) {
         var p = ALMACEN[E.peli];
         html += poster(p) + '<div class="datos"><span class="titulo-peli">' + esc(p.title) + '</span>' + datos(p) + '</div>';
+        if (E.extra === null) {
+          html += '<div class="acciones-carta"><button type="button" class="btn btn-lleno" data-accion="otra">ya la he visto</button>' +
+            '<button type="button" class="btn btn-borde" data-accion="reset">volver a empezar</button></div>';
+        }
       } else {
         html += '<div class="reverso" aria-hidden="true">?</div>';
       }
@@ -291,8 +314,9 @@
     ag.hidden = !E.agotado; ag.textContent = E.agotado ? AGOTADO : '';
 
     document.getElementById('cajaRiesgo').hidden = resueltos;
-    document.getElementById('btnOtra').hidden = !(resueltos || E.extra !== null);
-    document.getElementById('btnReset').hidden = !(resueltos || E.extra !== null || n > 0);
+    // Con la peli recién descubierta, los botones van debajo de la carta; abajo solo aparecen con una peli extra
+    document.getElementById('btnOtra').hidden = E.extra === null;
+    document.getElementById('btnReset').hidden = !(E.extra !== null || (n > 0 && !resueltos));
   }
 
   // ---------- Arranque ----------
@@ -304,8 +328,29 @@
   }
 
   document.getElementById('arbol').addEventListener('click', function (ev) {
+    var acc = ev.target.closest('[data-accion]');
+    if (acc) { if (acc.dataset.accion === 'otra') otra(); else reiniciar(); return; }
     var b = ev.target.closest('.etiqueta');
     if (b && !b.disabled) responder(b.dataset.nodo, b.dataset.k);
+  });
+  function pintarChips() {
+    var cuenta = {};
+    ALMACEN.forEach(function (p) { (p.marcas || []).forEach(function (m) { cuenta[m] = (cuenta[m] || 0) + 1; }); });
+    var top = Object.keys(cuenta).sort(function (a, b) { return cuenta[b] - cuenta[a]; }).slice(0, 9);
+    if (top.length < 2) return;
+    try { MIS_PLATAFORMAS = JSON.parse(localStorage.getItem('mis-plataformas') || '[]').filter(function (m) { return top.indexOf(m) >= 0; }); } catch (e) { MIS_PLATAFORMAS = []; }
+    document.getElementById('tituloPlataformas').hidden = false;
+    document.getElementById('chipsPlataformas').innerHTML = top.map(function (m) {
+      return '<button type="button" class="chip" data-marca="' + esc(m) + '" aria-pressed="' + (MIS_PLATAFORMAS.indexOf(m) >= 0) + '">' + esc(m) + '</button>';
+    }).join('');
+  }
+  document.getElementById('chipsPlataformas').addEventListener('click', function (ev) {
+    var c = ev.target.closest('.chip');
+    if (!c) return;
+    var m = c.dataset.marca, i = MIS_PLATAFORMAS.indexOf(m);
+    if (i >= 0) MIS_PLATAFORMAS.splice(i, 1); else MIS_PLATAFORMAS.push(m);
+    c.setAttribute('aria-pressed', String(i < 0));
+    try { localStorage.setItem('mis-plataformas', JSON.stringify(MIS_PLATAFORMAS)); } catch (e) {}
   });
   document.getElementById('btnAzar').addEventListener('click', alAzar);
   document.getElementById('btnOtra').addEventListener('click', otra);
@@ -319,8 +364,10 @@
       ALMACEN = (datos.pelis || []).map(function (p) {
         var tags = p.tags.filter(function (t) { return t !== 'reciente' && t !== 'clasica'; });
         tags.push(parseInt(p.year, 10) >= 2000 ? 'reciente' : 'clasica');
-        return Object.assign({}, p, { tags: tags });
+        var marcas = (p.plataformas || []).map(marca).filter(function (x, i, a) { return a.indexOf(x) === i; });
+        return Object.assign({}, p, { tags: tags, marcas: marcas });
       });
+      pintarChips();
     })
     .catch(function () { console.warn('No se pudo cargar almacen.json'); });
 

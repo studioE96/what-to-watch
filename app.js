@@ -6,7 +6,7 @@
 
   // ---------- Medidas del árbol ----------
   var OY = 28;             // margen superior del árbol
-  var CT = 810;            // altura donde empiezan las cartas
+  var CT = 940;            // altura donde empiezan las cartas
   var CARTAS_X = [20, 350, 680];
   var GIROS = [-1.2, 0.8, 1.4];
   var COLOR_LINEA = '#E5615B';
@@ -18,16 +18,18 @@
   var NODOS = {
     n1: { x: 370, y: 0, t: '¿Tienes más de 100 minutos?', Y: { to: 'n2', p: { larga: 3 }, ex: ['corta'], m: 120 }, N: { to: 'n2', p: { corta: 3 }, ex: ['larga'], m: 130 } },
     n2: { x: 370, y: 150, t: '¿Seguimos con algo tranquilo?', Y: { to: 'n4', p: { tranquilo: 3 }, ex: ['miedo', 'accion', 'movido'], m: 262 }, N: { to: 'n3', p: { movido: 3 }, ex: ['tranquilo'], m: 262 } },
-    n4: { x: 160, y: 290, r: 412, topic: 'llorar', t: '¿Te apetece una buena llorera?', Y: { to: 'n7', p: { llorar: 3 }, ex: [], m: 412 }, N: { to: 'n6', p: { comfort: 2 }, ex: ['llorar'], m: 422 } },
-    n3: { x: 580, y: 290, topic: 'cabeza', t: '¿Quieres que te explote la cabeza?', Y: { to: 'n5', p: { cabeza: 3 }, ex: [], m: 412 }, N: { to: 'n8', p: {}, ex: ['cabeza'], m: 412 } },
-    n6: { x: 90, y: 460, r: 582, topic: 'risa', t: '¿Te hacen falta unas carcajadas?', Y: { to: 'n7', p: { risa: 3 }, ex: [], m: 582 }, N: { to: 'n7', p: { romance: 2 }, ex: ['risa'], m: 592 } },
-    n5: { x: 450, y: 460, r: 582, topic: 'misterio', t: '¿Resolvemos un misterio?', Y: { to: 'n7', p: { misterio: 3 }, ex: [], m: 582 }, N: { to: 'n7', p: {}, ex: ['misterio'], m: 592 } },
-    n8: { x: 710, y: 460, r: 602, topic: 'miedo', t: '¿Pasamos un poco de miedo?', Y: { to: 'n7', p: { miedo: 3 }, ex: [], m: 602 }, N: { to: 'n7', p: { accion: 3 }, ex: ['miedo'], m: 612 } },
-    n7: { x: 310, y: 640, t: '¿Le damos una oportunidad a la animación?', Y: { to: null, p: { animacion: 3 }, ex: ['real'] }, N: { to: null, p: { real: 2 }, ex: ['animacion'] } }
+    n4: { x: 150, y: 290, topic: 'romance', t: '¿Te apetece una historia de amor?', Y: { to: 'n6', p: { romance: 3 }, req: ['romance'], m: 402 }, N: { to: 'n10', p: {}, ex: ['romance'], m: 402 } },
+    n3: { x: 590, y: 290, topic: 'cabeza', t: '¿Quieres que te explote la cabeza?', Y: { to: 'n5', p: { cabeza: 3 }, req: ['cabeza'], m: 402 }, N: { to: 'n8', p: {}, ex: ['cabeza'], m: 402 } },
+    n6: { x: 20, y: 450, r: 690, topic: 'llorar', t: '¿Te apetece una buena llorera?', Y: { to: 'n7', p: { llorar: 3 }, req: ['llorar'], m: 690 }, N: { to: 'n7', p: { comfort: 2 }, ex: ['llorar'], m: 700 } },
+    n10: { x: 260, y: 450, r: 710, topic: 'risa', t: '¿Te hacen falta unas carcajadas?', Y: { to: 'n7', p: { risa: 3 }, req: ['risa'], m: 710 }, N: { to: 'n7', p: { comfort: 1 }, ex: ['risa'], m: 720 } },
+    n5: { x: 500, y: 450, r: 690, topic: 'misterio', t: '¿Resolvemos un misterio?', Y: { to: 'n9', p: { misterio: 3 }, req: ['misterio'], m: 572 }, N: { to: 'n9', p: {}, ex: ['misterio'], m: 572 } },
+    n8: { x: 740, y: 450, r: 690, topic: 'miedo', t: '¿Pasamos un poco de miedo?', Y: { to: 'n9', p: { miedo: 3 }, req: ['miedo'], m: 572 }, N: { to: 'n9', p: { accion: 3 }, ex: ['miedo'], m: 572 } },
+    n9: { x: 620, y: 610, t: '¿Algo de este siglo?', Y: { to: 'n7', p: { reciente: 2 }, ex: ['clasica'], m: 732 }, N: { to: 'n7', p: { clasica: 2 }, ex: ['reciente'], m: 742 } },
+    n7: { x: 370, y: 770, t: '¿Le damos una oportunidad a la animación?', Y: { to: null, p: { animacion: 3 }, ex: ['real'] }, N: { to: null, p: { real: 2 }, ex: ['animacion'] } }
   };
 
   // Si no hay ninguna peli perfecta, se cede primero en esto (nunca en lo emocional)
-  var CEDER = [['corta', 'larga'], ['real', 'animacion']];
+  var CEDER = [['corta', 'larga'], ['real', 'animacion'], ['reciente', 'clasica']];
 
   var CHISTES = [
     'HAS VISTO MÁS PELIS QUE EL PROYECCIONISTA DE TU BARRIO. ESTA ES LA QUE MÁS SE ACERCA',
@@ -51,6 +53,11 @@
     Object.keys(resp).forEach(function (id) { var e = NODOS[id][resp[id]]; if (e && e.ex) ex = ex.concat(e.ex); });
     return ex;
   }
+  function requeridas(resp) {
+    var rq = [];
+    Object.keys(resp).forEach(function (id) { var e = NODOS[id][resp[id]]; if (e && e.req) rq = rq.concat(e.req); });
+    return rq;
+  }
   function choques(peli, resp) {
     var ex = descartadas(resp);
     return peli.tags.filter(function (t) { return ex.indexOf(t) >= 0; }).length;
@@ -68,7 +75,7 @@
     if (!to) return null;
     var fin = resp.n7 !== undefined ? null : 'n7';
     if (to === 'n7') return fin;
-    if (resp[to] !== undefined || Object.keys(resp).length >= 4) return fin;
+    if (resp[to] !== undefined || Object.keys(resp).length >= 5) return fin;
     var tema = NODOS[to].topic;
     if (tema && descartadas(resp).indexOf(tema) >= 0) return fin;
     return to;
@@ -84,13 +91,18 @@
   function mejorPeli(resp, vistas) {
     var libres = ALMACEN.map(function (_, i) { return i; }).filter(function (i) { return vistas.indexOf(i) < 0; });
     if (!libres.length) return { i: -1, cedido: false };
-    var ex = descartadas(resp), cedido = false;
-    function vale(i, lista) { return !ALMACEN[i].tags.some(function (t) { return lista.indexOf(t) >= 0; }); }
-    var cand = libres.filter(function (i) { return vale(i, ex); });
-    for (var r = 0; !cand.length && r < CEDER.length; r++) {
+    var ex = descartadas(resp), rq = requeridas(resp), cedido = false;
+    function vale(i, prohibidas, obligatorias) {
+      var t = ALMACEN[i].tags;
+      return !t.some(function (x) { return prohibidas.indexOf(x) >= 0; }) && obligatorias.every(function (x) { return t.indexOf(x) >= 0; });
+    }
+    var cand = libres.filter(function (i) { return vale(i, ex, rq); });
+    // Si no hay ninguna perfecta: se cede en duración, luego formato, luego época, y por último en lo que pediste con un SÍ.
+    // Lo que descartaste con un NO no se cede nunca.
+    for (var r = 0; !cand.length && r <= CEDER.length; r++) {
       var blandas = CEDER.slice(0, r + 1).reduce(function (a, x) { return a.concat(x); }, []);
       var duras = ex.filter(function (t) { return blandas.indexOf(t) < 0; });
-      cand = libres.filter(function (i) { return vale(i, duras); });
+      cand = libres.filter(function (i) { return vale(i, duras, r < CEDER.length ? rq : []); });
       cedido = cand.length > 0;
     }
     if (!cand.length && vistas.length) return { i: -1, cedido: false };
@@ -101,8 +113,12 @@
     }
     var top = Math.max.apply(null, cand.map(function (i) { return puntos(ALMACEN[i], resp); }));
     var empates = cand.filter(function (i) { return puntos(ALMACEN[i], resp) === top; });
-    return { i: empates[Math.floor(Math.random() * empates.length)], cedido: cedido };
+    // Desempate por nota de TMDB: se elige al azar entre las tres mejor valoradas
+    empates.sort(function (a, b) { return (ALMACEN[b].nota || 0) - (ALMACEN[a].nota || 0); });
+    var mejores = empates.slice(0, 3);
+    return { i: mejores[Math.floor(Math.random() * mejores.length)], cedido: cedido };
   }
+
 
   // ---------- Acciones ----------
   function responder(id, k) {
@@ -198,7 +214,7 @@
     return '<div class="poster ' + (clase || '') + '" style="background:' + esc(peli.color || '#333') + '">[PÓSTER]</div>';
   }
   function datos(peli) {
-    var plat = peli.plataformas && peli.plataformas.length ? peli.plataformas.join(' · ') : '';
+    var plat = peli.plataformas && peli.plataformas.length ? peli.plataformas.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' · ') : '';
     return '<span class="dato">' + esc([peli.year, peli.dur, peli.dir].filter(Boolean).join(' · ')) + '</span>' +
       '<span class="dato">' + esc(peli.genre) + '</span>' +
       (plat ? '<span class="dato">' + esc(plat) + '</span>' : '');
@@ -299,7 +315,13 @@
   pintar();
   fetch('almacen.json', { cache: 'no-cache' })
     .then(function (r) { return r.json(); })
-    .then(function (datos) { ALMACEN = datos.pelis || []; })
+    .then(function (datos) {
+      ALMACEN = (datos.pelis || []).map(function (p) {
+        var tags = p.tags.filter(function (t) { return t !== 'reciente' && t !== 'clasica'; });
+        tags.push(parseInt(p.year, 10) >= 2000 ? 'reciente' : 'clasica');
+        return Object.assign({}, p, { tags: tags });
+      });
+    })
     .catch(function () { console.warn('No se pudo cargar almacen.json'); });
 
   // Para hacer pruebas desde la consola del navegador

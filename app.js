@@ -138,22 +138,30 @@
   }
 
 
+  // ---------- Estadísticas ----------
+  function contar(evento) {
+    try {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: evento, title: evento, event: true });
+    } catch (e) { /* si el contador no carga, la web sigue igual */ }
+  }
+
   // ---------- Acciones ----------
   function responder(id, k) {
     if (E.cur !== id) return;
     E.respuestas[id] = k;
     var nx = resolver(NODOS[id][k].to, E.respuestas);
     E.siguiente[id] = nx;
-    if (nx) { E.cur = nx; pintar(); centrar('.pregunta.activa'); return; }
+    if (nx) { E.cur = nx; pintar(); centrar('.activa-ahora, .pregunta.activa'); return; }
     E.cur = null;
     if (!ALMACEN.length) { E.agotado = true; pintar(); document.getElementById('agotado').textContent = 'NO SE HA PODIDO CARGAR EL ALMACÉN DE PELIS. PRUEBA A RECARGAR LA PÁGINA'; return; }
     var r = mejorPeli(E.respuestas, []);
     E.peli = r.i < 0 ? Math.floor(Math.random() * ALMACEN.length) : r.i;
     E.carta = Math.floor(Math.random() * 3);
     E.vistas = [E.peli];
+    contar('arbol-completado');
     E.extra = null; E.modoExtra = null; E.agotado = false;
     pintar();
-    centrar('.carta.delante');
+    centrar('.detalle-movil, .carta.delante');
   }
   function otra() {
     var azar = E.modoExtra === 'riesgo' && E.carta === null;
@@ -164,8 +172,9 @@
     } else {
       pick = mejorPeli(E.respuestas, E.vistas).i;
     }
-    if (pick < 0) { E.agotado = true; pintar(); return; }
+    if (pick < 0) { E.agotado = true; pintar(); contar('catalogo-agotado'); return; }
     E.extra = pick; E.modoExtra = azar ? 'riesgo' : 'otra'; E.vistas.push(pick);
+    contar('ya-la-he-visto');
     pintar(); bajarAPeli();
   }
   function alAzar() {
@@ -174,6 +183,7 @@
     if (!libres.length) libres = ALMACEN.map(function (_, i) { return i; });
     var pick = libres[Math.floor(Math.random() * libres.length)];
     E.extra = pick; E.modoExtra = 'riesgo'; E.vistas.push(pick); E.agotado = false;
+    contar('al-azar');
     pintar(); bajarAPeli();
   }
   function reiniciar() {
@@ -244,7 +254,63 @@
       (plat ? '<span class="dato">' + esc(plat) + '</span>' : '');
   }
 
+  var MOVIL = window.matchMedia('(max-width: 760px)');
+
   function pintar() {
+    var resueltos = E.carta !== null;
+    if (MOVIL.matches) pintarMovil(); else pintarArbol();
+    pintarResto(resueltos);
+  }
+
+  // ---------- Versión móvil: el camino en vertical, una pregunta cada vez ----------
+  function lineaVertical(seed, alto) {
+    var d = trazoTembloroso([[12, 0], [12, alto]], seed, 1.6, 0, 0), d2 = trazoTembloroso([[12, 0], [12, alto]], seed + 300, 2, 0, 0);
+    return '<svg class="trazo-movil" aria-hidden="true" width="24" height="' + alto + '" viewBox="0 0 24 ' + alto + '" style="overflow:visible">' +
+      '<path d="' + d + '" fill="none" stroke="' + COLOR_LINEA + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="' + d2 + '" fill="none" stroke="' + COLOR_LINEA + '" stroke-width="1" stroke-linecap="round" opacity="0.55"/></svg>';
+  }
+  function pintarMovil() {
+    var resueltos = E.carta !== null, html = '<div class="movil">', seed = 7;
+    html += '<span class="inicio-movil">start</span>';
+    var id = 'n1';
+    while (id && E.respuestas[id] !== undefined) {
+      var k = E.respuestas[id];
+      html += '<div class="paso-hecho"><span class="paso-texto">' + esc(NODOS[id].t) + '</span><span class="paso-resp">' + (k === 'Y' ? 'sí' : 'no') + '</span></div>';
+      html += lineaVertical(seed += 17, 34);
+      id = E.siguiente[id];
+    }
+    if (E.cur) {
+      var n = NODOS[E.cur];
+      html += '<div class="pregunta-movil activa-ahora"><p>' + esc(n.t) + '</p><div class="resp-movil">' +
+        '<button type="button" class="etiqueta btn-movil" data-nodo="' + E.cur + '" data-k="Y">sí</button>' +
+        '<button type="button" class="etiqueta btn-movil" data-nodo="' + E.cur + '" data-k="N">no</button></div></div>';
+      html += '<div class="espera-movil" aria-hidden="true"></div>';
+    }
+    html += '<div class="cartas-movil">';
+    [0, 1, 2].forEach(function (i) {
+      var delante = resueltos && E.carta === i;
+      html += '<div class="carta-movil' + (resueltos && !delante ? ' apagada' : '') + '" style="transform:rotate(' + GIROS[i] + 'deg)">' +
+        (delante ? poster(ALMACEN[E.peli]) : '<div class="reverso">?</div>') + '</div>';
+    });
+    html += '</div>';
+    if (resueltos) {
+      var p = ALMACEN[E.peli];
+      html += '<div class="detalle-movil"><span class="titulo-peli">' + esc(p.title) + '</span>' + original(p) + datos(p);
+      if (E.extra === null) {
+        html += '<div class="acciones-carta"><button type="button" class="btn btn-lleno" data-accion="otra">ya la he visto</button>' +
+          '<button type="button" class="btn btn-borde" data-accion="reset">volver a empezar</button></div>';
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+    var arbol = document.getElementById('arbol');
+    arbol.classList.add('en-movil');
+    arbol.style.height = 'auto';
+    arbol.innerHTML = html;
+  }
+
+  // ---------- Versión ordenador: el árbol completo ----------
+  function pintarArbol() {
     var html = '', seed = 1, resueltos = E.carta !== null;
     var nodo1 = NODOS.n1;
     html += '<span class="inicio" style="left:' + (nodo1.x + 2) + 'px;top:-6px">start</span>';
@@ -290,11 +356,14 @@
       html += '</div>';
     });
     var arbol = document.getElementById('arbol');
+    arbol.classList.remove('en-movil');
     arbol.innerHTML = html;
     var altoCartas = 0;
     arbol.querySelectorAll('.carta').forEach(function (c) { altoCartas = Math.max(altoCartas, c.offsetHeight); });
     arbol.style.height = Math.max(1300, CT + altoCartas + 40) + 'px';
+  }
 
+  function pintarResto(resueltos) {
     // Palomitas y refresco
     var n = Object.keys(E.respuestas).length;
     var frac = resueltos ? 1 : (n === 0 ? 0 : n / (n + quedan(E.cur, E.respuestas)));
@@ -361,6 +430,7 @@
   document.getElementById('btnOtra').addEventListener('click', otra);
   document.getElementById('btnReset').addEventListener('click', reiniciar);
 
+  if (MOVIL.addEventListener) MOVIL.addEventListener('change', pintar);
   fechaHoy();
   pintar();
   // Carga el almacén y, si existe, aplica las correcciones manuales (títulos, directores...)

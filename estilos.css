@@ -114,6 +114,28 @@ body { margin: 0; background: var(--fondo); color: var(--texto); font-family: In
 .pie a { color: var(--gris); }
 .logo-tmdb { height: 12px; vertical-align: middle; margin-left: 6px; }
 
+/* ---------- Móvil: camino en vertical ---------- */
+.arbol.en-movil { width: auto; height: auto; }
+.movil { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 0 16px; }
+.inicio-movil { font-family: var(--mano); font-size: 24px; color: var(--salmon); transform: rotate(-4deg); margin-bottom: 8px; }
+.paso-hecho { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 8px 14px; border: 1.5px solid var(--linea); border-radius: var(--boceto); background: var(--superficie); }
+.paso-texto { font-size: 13px; line-height: 1.35; color: var(--gris); }
+.paso-resp { flex: 0 0 auto; font-family: var(--mano); font-size: 15px; padding: 4px 12px; border-radius: var(--pastilla); background: var(--salmon); color: var(--fondo); }
+.trazo-movil { display: block; margin: 2px 0; }
+.pregunta-movil { width: 100%; max-width: 360px; padding: 22px 20px 20px; border: 2px solid var(--salmon); border-radius: var(--boceto); background: var(--superficie); text-align: center; scroll-margin: 120px; }
+.pregunta-movil p { margin: 0 0 18px; font-size: 19px; line-height: 1.35; }
+.resp-movil { display: flex; justify-content: center; gap: 14px; }
+.etiqueta.btn-movil { position: static; width: 96px; height: 48px; font-size: 22px; border-color: var(--texto); cursor: pointer; }
+.etiqueta.btn-movil:active { background: var(--salmon); color: var(--fondo); border-color: var(--salmon); }
+.espera-movil { height: 28px; }
+.cartas-movil { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 360px; margin-top: 8px; }
+.carta-movil { transition: opacity .4s; }
+.carta-movil.apagada { opacity: .35; }
+.carta-movil .reverso { font-size: 52px; }
+.carta-movil .poster { font-size: 9px; }
+.detalle-movil { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 360px; margin-top: 20px; scroll-margin: 40px; }
+.detalle-movil .titulo-peli { font-size: 30px; }
+
 @media (max-width: 640px) {
   .boleto.salmon { margin-left: 28px; }
   .boleto.mostaza { margin-left: 56px; }

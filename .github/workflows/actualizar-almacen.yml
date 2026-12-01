@@ -1,0 +1,29 @@
+name: Actualizar almacén de pelis
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Descargar y etiquetar pelis de TMDB
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: node scripts/construir-almacen.mjs
+      - name: Guardar el almacén nuevo
+        run: |
+          git config user.name "almacen-bot"
+          git config user.email "almacen-bot@users.noreply.github.com"
+          git add almacen.json
+          git diff --staged --quiet || git commit -m "Almacén actualizado"
+          git push
